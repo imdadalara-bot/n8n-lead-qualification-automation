@@ -1,0 +1,421 @@
+{
+  "name": "Lead intake & qualification (BPMN demo)",
+  "nodes": [
+    {
+      "id": "4518e91e-2989-4e7a-a029-acd6b6b38a17",
+      "name": "New lead (webhook)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "642e77da-efb6-4ccc-9aea-bbb9d83e3899",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-intake",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "4ecd0318-2054-48b9-8bff-72c31fc0868a",
+      "name": "Validate & normalize",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// n8n Code node \"Validate & normalize\" (mode: run once for all items)\nconst out = [];\nfor (const item of $input.all()) {\n  const raw = item.json.body ?? item.json;\n  const clean = (v) => (typeof v === 'string' ? v.trim() : v);\n\n  const lead = {\n    name: clean(raw.name) || '',\n    email: (clean(raw.email) || '').toLowerCase(),\n    company: clean(raw.company) || '',\n    company_size: Number(raw.company_size) || 0,\n    budget_usd: Number(raw.budget_usd) || 0,\n    timeline: (clean(raw.timeline) || '').toLowerCase(),\n    source: (clean(raw.source) || 'website').toLowerCase(),\n    message: clean(raw.message) || '',\n  };\n\n  const errors = [];\n  if (!lead.name) errors.push('name is required');\n  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(lead.email)) errors.push('email is invalid');\n  if (!lead.company) errors.push('company is required');\n\n  out.push({ json: { ...lead, valid: errors.length === 0, errors } });\n}\nreturn out;\n"
+      }
+    },
+    {
+      "id": "78e4d57c-afa5-4475-b1e9-067e0f7ff16a",
+      "name": "Is lead valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "ac2b97d0-e689-4bf7-8de7-d6eb18a38aa3",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "3100fc59-2adf-4121-8361-8c3f2067074e",
+      "name": "Score lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        200
+      ],
+      "parameters": {
+        "jsCode": "// n8n Code node \"Score lead\" (mode: run once for all items)\nconst out = [];\nfor (const item of $input.all()) {\n  const l = item.json;\n  let score = 0;\n  const reasons = [];\n\n  // Budget (max 40)\n  if (l.budget_usd >= 5000) { score += 40; reasons.push('budget >= $5k'); }\n  else if (l.budget_usd >= 1000) { score += 25; reasons.push('budget $1k-5k'); }\n  else if (l.budget_usd > 0) { score += 10; reasons.push('small budget'); }\n\n  // Company size (max 25)\n  if (l.company_size >= 50) { score += 25; reasons.push('50+ employees'); }\n  else if (l.company_size >= 10) { score += 15; reasons.push('10-49 employees'); }\n  else if (l.company_size > 0) { score += 5; reasons.push('under 10 employees'); }\n\n  // Timeline (max 25)\n  const timelinePoints = { asap: 25, 'this month': 20, 'this quarter': 12, later: 3 };\n  if (timelinePoints[l.timeline] !== undefined) {\n    score += timelinePoints[l.timeline];\n    reasons.push('timeline: ' + l.timeline);\n  }\n\n  // Source (max 10)\n  if (l.source === 'referral') { score += 10; reasons.push('referral'); }\n  else if (l.source === 'linkedin') { score += 6; reasons.push('linkedin'); }\n\n  const tier = score >= 70 ? 'hot' : score >= 40 ? 'warm' : 'cold';\n  out.push({ json: { ...l, score, tier, score_reasons: reasons, scored_at: new Date().toISOString() } });\n}\nreturn out;\n"
+      }
+    },
+    {
+      "id": "0f08a6c3-dcf6-4ee1-903f-9d1b05911295",
+      "name": "Route by tier",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        880,
+        200
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "8d1a3819-78c9-4c9f-a5cc-66e56aa1f2d5",
+                    "leftValue": "={{ $json.tier }}",
+                    "rightValue": "hot",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Hot"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "d02794af-c6f5-4c4c-a936-f7715d34040e",
+                    "leftValue": "={{ $json.tier }}",
+                    "rightValue": "warm",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Warm"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "ca47319b-2ea5-42bc-b543-00d7bc2e4153",
+                    "leftValue": "={{ $json.tier }}",
+                    "rightValue": "cold",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Cold"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "16f07d02-af9b-401d-b938-f79d2bc7c5e7",
+      "name": "Hot: alert sales",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1100,
+        40
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ddd7bca4-1ae3-4c44-bfd0-7d259cf738a3",
+              "name": "next_action",
+              "value": "Call within 1 hour; alert posted to sales channel",
+              "type": "string"
+            },
+            {
+              "id": "60e84c62-c37b-43ba-8d4a-8f2fa5f54341",
+              "name": "owner",
+              "value": "sales",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "7525a133-6296-45bc-830c-b30cc26ce903",
+      "name": "Warm: nurture sequence",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1100,
+        200
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e8ce4903-37b0-4c0a-bda9-371cf7b306dd",
+              "name": "next_action",
+              "value": "Add to 3-email nurture sequence; follow up in 7 days",
+              "type": "string"
+            },
+            {
+              "id": "7c0bf952-c832-407e-a96a-b58bb4b39f07",
+              "name": "owner",
+              "value": "marketing",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "5e6e7184-fc51-4436-ba95-e2909c07ff89",
+      "name": "Cold: archive",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1100,
+        360
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b018c1b2-85e5-43f9-9951-22f0a50c571c",
+              "name": "next_action",
+              "value": "Store in CRM as cold; monthly newsletter only",
+              "type": "string"
+            },
+            {
+              "id": "c056f62e-98f0-4f80-b006-c57e200129f0",
+              "name": "owner",
+              "value": "none",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "c648db8e-e1ac-4376-9a1a-565499a54018",
+      "name": "Reply 200 (qualified)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        200
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: \"accepted\", name: $json.name, company: $json.company, score: $json.score, tier: $json.tier, next_action: $json.next_action, owner: $json.owner, reasons: $json.score_reasons } }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "a884a17a-561c-43fc-b947-7da514f2b63f",
+      "name": "Reply 400 (invalid)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        420
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: \"rejected\", errors: $json.errors } }}",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    },
+    {
+      "id": "e62586a2-b1e7-4907-b62d-f6a575f0ed1b",
+      "name": "Sticky: about",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -40
+      ],
+      "parameters": {
+        "width": 520,
+        "height": 220,
+        "content": "## Lead intake & qualification\nA form posts a lead to the webhook. The workflow cleans and validates it, scores it (budget, company size, timeline, source), routes it Hot / Warm / Cold with a next action, and answers the form instantly.\n\nTo go live: replace the three Set nodes with Slack / Gmail / HubSpot or Google Sheets nodes."
+      }
+    }
+  ],
+  "connections": {
+    "New lead (webhook)": {
+      "main": [
+        [
+          {
+            "node": "Validate & normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate & normalize": {
+      "main": [
+        [
+          {
+            "node": "Is lead valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is lead valid?": {
+      "main": [
+        [
+          {
+            "node": "Score lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply 400 (invalid)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score lead": {
+      "main": [
+        [
+          {
+            "node": "Route by tier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by tier": {
+      "main": [
+        [
+          {
+            "node": "Hot: alert sales",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Warm: nurture sequence",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Cold: archive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hot: alert sales": {
+      "main": [
+        [
+          {
+            "node": "Reply 200 (qualified)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Warm: nurture sequence": {
+      "main": [
+        [
+          {
+            "node": "Reply 200 (qualified)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cold: archive": {
+      "main": [
+        [
+          {
+            "node": "Reply 200 (qualified)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  id="Definitions_LeadIntake" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Pool" name="Lead intake &amp; qualification (to-be)" processRef="Process_LeadIntake"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_LeadIntake" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+    <bpmn:lane id="Lane_0" name="n8n automation"><bpmn:flowNodeRef>start</bpmn:flowNodeRef><bpmn:flowNodeRef>receive</bpmn:flowNodeRef><bpmn:flowNodeRef>validate</bpmn:flowNodeRef><bpmn:flowNodeRef>gwValid</bpmn:flowNodeRef><bpmn:flowNodeRef>score</bpmn:flowNodeRef><bpmn:flowNodeRef>reject</bpmn:flowNodeRef><bpmn:flowNodeRef>endReject</bpmn:flowNodeRef><bpmn:flowNodeRef>gwTier</bpmn:flowNodeRef><bpmn:flowNodeRef>gwJoin</bpmn:flowNodeRef><bpmn:flowNodeRef>reply</bpmn:flowNodeRef><bpmn:flowNodeRef>endOk</bpmn:flowNodeRef></bpmn:lane>
+    <bpmn:lane id="Lane_1" name="Sales &amp; marketing"><bpmn:flowNodeRef>hot</bpmn:flowNodeRef><bpmn:flowNodeRef>warm</bpmn:flowNodeRef><bpmn:flowNodeRef>cold</bpmn:flowNodeRef></bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="start" name="Form submitted"><bpmn:outgoing>f_start_receive</bpmn:outgoing><bpmn:messageEventDefinition id="med_1"/></bpmn:startEvent>
+    <bpmn:task id="receive" name="Receive lead (webhook)"><bpmn:incoming>f_start_receive</bpmn:incoming><bpmn:outgoing>f_receive_validate</bpmn:outgoing></bpmn:task>
+    <bpmn:task id="validate" name="Validate &amp; normalize"><bpmn:incoming>f_receive_validate</bpmn:incoming><bpmn:outgoing>f_validate_gwValid</bpmn:outgoing></bpmn:task>
+    <bpmn:exclusiveGateway id="gwValid" name="Valid?"><bpmn:incoming>f_validate_gwValid</bpmn:incoming><bpmn:outgoing>f_gwValid_score</bpmn:outgoing><bpmn:outgoing>f_gwValid_reject</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:task id="score" name="Score lead (0-100)"><bpmn:incoming>f_gwValid_score</bpmn:incoming><bpmn:outgoing>f_score_gwTier</bpmn:outgoing></bpmn:task>
+    <bpmn:task id="reject" name="Reply 400 with errors"><bpmn:incoming>f_gwValid_reject</bpmn:incoming><bpmn:outgoing>f_reject_endReject</bpmn:outgoing></bpmn:task>
+    <bpmn:endEvent id="endReject" name="Lead rejected"><bpmn:incoming>f_reject_endReject</bpmn:incoming></bpmn:endEvent>
+    <bpmn:exclusiveGateway id="gwTier" name="Tier?"><bpmn:incoming>f_score_gwTier</bpmn:incoming><bpmn:outgoing>f_gwTier_hot</bpmn:outgoing><bpmn:outgoing>f_gwTier_warm</bpmn:outgoing><bpmn:outgoing>f_gwTier_cold</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:task id="hot" name="Alert sales (call &lt; 1 h)"><bpmn:incoming>f_gwTier_hot</bpmn:incoming><bpmn:outgoing>f_hot_gwJoin</bpmn:outgoing></bpmn:task>
+    <bpmn:task id="warm" name="Add to nurture sequence"><bpmn:incoming>f_gwTier_warm</bpmn:incoming><bpmn:outgoing>f_warm_gwJoin</bpmn:outgoing></bpmn:task>
+    <bpmn:task id="cold" name="Archive in CRM (newsletter)"><bpmn:incoming>f_gwTier_cold</bpmn:incoming><bpmn:outgoing>f_cold_gwJoin</bpmn:outgoing></bpmn:task>
+    <bpmn:exclusiveGateway id="gwJoin" name=""><bpmn:incoming>f_hot_gwJoin</bpmn:incoming><bpmn:incoming>f_warm_gwJoin</bpmn:incoming><bpmn:incoming>f_cold_gwJoin</bpmn:incoming><bpmn:outgoing>f_gwJoin_reply</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:task id="reply" name="Reply 200 with next action"><bpmn:incoming>f_gwJoin_reply</bpmn:incoming><bpmn:outgoing>f_reply_endOk</bpmn:outgoing></bpmn:task>
+    <bpmn:endEvent id="endOk" name="Lead qualified"><bpmn:incoming>f_reply_endOk</bpmn:incoming></bpmn:endEvent>
+    <bpmn:sequenceFlow id="f_start_receive" sourceRef="start" targetRef="receive"/>
+    <bpmn:sequenceFlow id="f_receive_validate" sourceRef="receive" targetRef="validate"/>
+    <bpmn:sequenceFlow id="f_validate_gwValid" sourceRef="validate" targetRef="gwValid"/>
+    <bpmn:sequenceFlow id="f_gwValid_score" sourceRef="gwValid" targetRef="score" name="yes"/>
+    <bpmn:sequenceFlow id="f_gwValid_reject" sourceRef="gwValid" targetRef="reject" name="no"/>
+    <bpmn:sequenceFlow id="f_reject_endReject" sourceRef="reject" targetRef="endReject"/>
+    <bpmn:sequenceFlow id="f_score_gwTier" sourceRef="score" targetRef="gwTier"/>
+    <bpmn:sequenceFlow id="f_gwTier_hot" sourceRef="gwTier" targetRef="hot" name="hot"/>
+    <bpmn:sequenceFlow id="f_gwTier_warm" sourceRef="gwTier" targetRef="warm" name="warm"/>
+    <bpmn:sequenceFlow id="f_gwTier_cold" sourceRef="gwTier" targetRef="cold" name="cold"/>
+    <bpmn:sequenceFlow id="f_hot_gwJoin" sourceRef="hot" targetRef="gwJoin"/>
+    <bpmn:sequenceFlow id="f_warm_gwJoin" sourceRef="warm" targetRef="gwJoin"/>
+    <bpmn:sequenceFlow id="f_cold_gwJoin" sourceRef="cold" targetRef="gwJoin"/>
+    <bpmn:sequenceFlow id="f_gwJoin_reply" sourceRef="gwJoin" targetRef="reply"/>
+    <bpmn:sequenceFlow id="f_reply_endOk" sourceRef="reply" targetRef="endOk"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+    <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="40" y="40" width="1900" height="500"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_0_di" bpmnElement="Lane_0" isHorizontal="true"><dc:Bounds x="70" y="40" width="1870" height="290"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_1_di" bpmnElement="Lane_1" isHorizontal="true"><dc:Bounds x="70" y="330" width="1870" height="210"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="start_di" bpmnElement="start"><dc:Bounds x="120" y="152" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="receive_di" bpmnElement="receive"><dc:Bounds x="200" y="135" width="130" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="validate_di" bpmnElement="validate"><dc:Bounds x="380" y="135" width="130" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="gwValid_di" bpmnElement="gwValid" isMarkerVisible="true"><dc:Bounds x="560" y="145" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="score_di" bpmnElement="score"><dc:Bounds x="660" y="135" width="130" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="reject_di" bpmnElement="reject"><dc:Bounds x="660" y="215" width="130" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="endReject_di" bpmnElement="endReject"><dc:Bounds x="840" y="232" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="gwTier_di" bpmnElement="gwTier" isMarkerVisible="true"><dc:Bounds x="960" y="145" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="hot_di" bpmnElement="hot"><dc:Bounds x="1040" y="390" width="130" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="warm_di" bpmnElement="warm"><dc:Bounds x="1210" y="390" width="130" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="cold_di" bpmnElement="cold"><dc:Bounds x="1380" y="390" width="130" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="gwJoin_di" bpmnElement="gwJoin" isMarkerVisible="true"><dc:Bounds x="1570" y="145" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="reply_di" bpmnElement="reply"><dc:Bounds x="1670" y="135" width="130" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="endOk_di" bpmnElement="endOk"><dc:Bounds x="1850" y="152" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="f_start_receive_di" bpmnElement="f_start_receive"><di:waypoint x="156" y="170"/><di:waypoint x="200" y="170"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_receive_validate_di" bpmnElement="f_receive_validate"><di:waypoint x="330" y="170"/><di:waypoint x="380" y="170"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_validate_gwValid_di" bpmnElement="f_validate_gwValid"><di:waypoint x="510" y="170"/><di:waypoint x="560" y="170"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_gwValid_score_di" bpmnElement="f_gwValid_score"><di:waypoint x="610" y="170"/><di:waypoint x="660" y="170"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_gwValid_reject_di" bpmnElement="f_gwValid_reject"><di:waypoint x="585" y="195"/><di:waypoint x="585" y="250"/><di:waypoint x="660" y="250"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_reject_endReject_di" bpmnElement="f_reject_endReject"><di:waypoint x="790" y="250"/><di:waypoint x="840" y="250"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_score_gwTier_di" bpmnElement="f_score_gwTier"><di:waypoint x="790" y="170"/><di:waypoint x="960" y="170"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_gwTier_hot_di" bpmnElement="f_gwTier_hot"><di:waypoint x="985" y="195"/><di:waypoint x="985" y="360"/><di:waypoint x="1105" y="360"/><di:waypoint x="1105" y="390"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_gwTier_warm_di" bpmnElement="f_gwTier_warm"><di:waypoint x="985" y="195"/><di:waypoint x="985" y="360"/><di:waypoint x="1275" y="360"/><di:waypoint x="1275" y="390"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_gwTier_cold_di" bpmnElement="f_gwTier_cold"><di:waypoint x="985" y="195"/><di:waypoint x="985" y="360"/><di:waypoint x="1445" y="360"/><di:waypoint x="1445" y="390"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_hot_gwJoin_di" bpmnElement="f_hot_gwJoin"><di:waypoint x="1105" y="460"/><di:waypoint x="1105" y="495"/><di:waypoint x="1595" y="495"/><di:waypoint x="1595" y="195"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_warm_gwJoin_di" bpmnElement="f_warm_gwJoin"><di:waypoint x="1275" y="460"/><di:waypoint x="1275" y="495"/><di:waypoint x="1595" y="495"/><di:waypoint x="1595" y="195"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_cold_gwJoin_di" bpmnElement="f_cold_gwJoin"><di:waypoint x="1445" y="460"/><di:waypoint x="1445" y="495"/><di:waypoint x="1595" y="495"/><di:waypoint x="1595" y="195"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_gwJoin_reply_di" bpmnElement="f_gwJoin_reply"><di:waypoint x="1620" y="170"/><di:waypoint x="1670" y="170"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_reply_endOk_di" bpmnElement="f_reply_endOk"><di:waypoint x="1800" y="170"/><di:waypoint x="1850" y="170"/></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

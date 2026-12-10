@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1400px;height:520px;background:#FFFFFF;font-family:Inter,sans-serif;color:#16161D;padding:44px 48px}
+h2{font-size:26px;font-weight:700;letter-spacing:-.4px}
+.sub{font-size:15px;color:#6B6B78;margin-top:6px}
+.row{display:flex;gap:28px;margin-top:30px}
+.card{border-radius:16px;overflow:hidden}
+.term{flex:0 0 610px;background:#15151B;color:#D8D8E0;font-family:"DejaVu Sans Mono",monospace;font-size:13.2px;line-height:1.75}
+.bar{height:38px;background:#20202A;display:flex;align-items:center;gap:8px;padding:0 16px}
+.bar i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.bar span{margin-left:12px;color:#8B8B97;font-family:Inter,sans-serif;font-size:13px}
+.body{padding:18px 20px 22px}.body div{white-space:pre}
+.pass{color:#9BE36B;font-weight:700}
+.dim{color:#8B8B97}
+.ok{color:#E2F25C;font-weight:700}
+.live{flex:1;border:1.5px solid #E6E6E0;background:#FBFBF8}
+.live .head{padding:18px 22px 12px;display:flex;justify-content:space-between;align-items:baseline}
+.live .head b{font-size:16px}
+.badge{background:#ECFADF;color:#2F7A12;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#6B6B78;font-weight:600;padding:10px 22px;border-bottom:1px solid #E6E6E0}
+td{padding:15px 22px;border-bottom:1px solid #EFEFEA}
+tr:last-child td{border-bottom:none}
+.code{font-family:"DejaVu Sans Mono",monospace;font-size:13.5px}
+.pill{display:inline-flex;align-items:center;gap:7px;font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%}
+.foot{font-size:13px;color:#6B6B78;padding:14px 22px;border-top:1px solid #E6E6E0}
+</style></head><body>
+<h2>Tested twice: logic in Node.js, then live on n8n Cloud</h2>
+<div class="sub">Same 4 sample leads in both runs. Every lead landed on the expected branch.</div>
+<div class="row">
+  <div class="card term">
+    <div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i><span>node tests/test_logic.js</span></div>
+    <div class="body">
+<div><span class="pass">PASS</span>  Hot: big budget, ASAP        <span class="dim">→</span> hot     <span class="dim">score=</span>100</div>
+<div><span class="pass">PASS</span>  Warm: mid budget, quarter    <span class="dim">→</span> warm    <span class="dim">score=</span>58</div>
+<div><span class="pass">PASS</span>  Cold: tiny budget, later     <span class="dim">→</span> cold    <span class="dim">score=</span>18</div>
+<div><span class="pass">PASS</span>  Invalid: bad email, no co.   <span class="dim">→</span> invalid</div>
+<div class="dim">      email is invalid; company is required</div>
+<div style="margin-top:14px" class="ok">All tests passed</div>
+    </div>
+  </div>
+  <div class="card live">
+    <div class="head"><b>Live webhook calls on n8n Cloud</b><span class="badge">4 / 4 executions succeeded</span></div>
+    <table>
+      <tr><th>Test lead</th><th>HTTP</th><th>Score</th><th>Routed to</th></tr>
+      <tr><td>$8k budget, 120 staff, ASAP, referral</td><td class="code">200</td><td class="code">100</td><td><span class="pill"><span class="dot" style="background:#E5484D"></span>Hot → alert sales</span></td></tr>
+      <tr><td>$1.5k budget, 15 staff, this quarter</td><td class="code">200</td><td class="code">58</td><td><span class="pill"><span class="dot" style="background:#F5A524"></span>Warm → nurture</span></td></tr>
+      <tr><td>$200 budget, solo, later</td><td class="code">200</td><td class="code">18</td><td><span class="pill"><span class="dot" style="background:#6E7BF2"></span>Cold → archive</span></td></tr>
+      <tr><td>Bad email, no company</td><td class="code">400</td><td class="code">–</td><td><span class="pill"><span class="dot" style="background:#8B8B97"></span>Rejected, 2 errors</span></td></tr>
+    </table>
+    <div class="foot">Run on 10 Dec 2026 through n8n's test webhook URL. Sample data, no real customers.</div>
+  </div>
+</div>
+</body></html>

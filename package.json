@@ -1,0 +1,15 @@
+{
+  "name": "n8n-lead-qualification-automation",
+  "version": "1.0.0",
+  "description": "BPMN-designed lead intake and qualification workflow for n8n, with tested scoring logic.",
+  "license": "MIT",
+  "author": "Imdad Alara",
+  "private": true,
+  "scripts": {
+    "test": "node tests/test_logic.js",
+    "build:workflow": "node scripts/build_workflow.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

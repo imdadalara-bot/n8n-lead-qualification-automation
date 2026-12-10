@@ -1,0 +1,22 @@
+[
+  {
+    "label": "Hot: big budget, ASAP",
+    "expected": "hot",
+    "input": { "name": "Sarah Mensah", "email": " Sarah@Acme-Logistics.com ", "company": "Acme Logistics", "company_size": 120, "budget_usd": 8000, "timeline": "ASAP", "source": "referral", "message": "We copy orders from email into our ERP by hand." }
+  },
+  {
+    "label": "Warm: mid budget, quarter",
+    "expected": "warm",
+    "input": { "name": "Kofi Adjovi", "email": "kofi@shopnova.co", "company": "ShopNova", "company_size": 15, "budget_usd": 1500, "timeline": "this quarter", "source": "linkedin" }
+  },
+  {
+    "label": "Cold: tiny budget, later",
+    "expected": "cold",
+    "input": { "name": "Lina Park", "email": "lina@studio.io", "company": "Lina Studio", "company_size": 1, "budget_usd": 200, "timeline": "later", "source": "website" }
+  },
+  {
+    "label": "Invalid: bad email, no company",
+    "expected": "invalid",
+    "input": { "name": "Test", "email": "not-an-email", "company": "" }
+  }
+]
