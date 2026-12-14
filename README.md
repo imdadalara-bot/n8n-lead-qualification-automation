@@ -15,6 +15,8 @@ A web form sends a lead. In under a second, this n8n workflow cleans it, checks 
 
 I built it the way I build automations for clients: **map the process in BPMN first, then automate it, then test it.**
 
+> 🇫🇷 **Version française pour agences immobilières : [demo-agences-immobilieres](demo-agences-immobilieres/)**
+
 > Demo project with sample data. It runs on any n8n instance without credentials. Swap the three action nodes for Slack, Gmail, HubSpot or Google Sheets to use it for real.
 
 ---
@@ -120,6 +122,7 @@ Then publish the workflow and point the form at the production webhook URL.
 ## Repository structure
 
 ```
+├── demo-agences-immobilieres/            # French demo for real estate agencies (scoring + tests)
 ├── workflow/lead-intake-workflow.json   # n8n workflow, the exact version tested on n8n Cloud
 ├── src/validate.js                      # code of the "Validate & normalize" node
 ├── src/score.js                         # code of the "Score lead" node

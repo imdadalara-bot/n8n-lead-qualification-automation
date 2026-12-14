@@ -1,0 +1,6 @@
+[
+  {"nom": "Vendeuse pressée", "prenom": "Claire", "projet": "vente", "delai": "moins_3_mois", "telephone": "06 00 00 00 01", "message": "Je souhaite vendre mon T3 de 68 m² avec balcon avant l'été.", "attendu": "chaud"},
+  {"nom": "Acheteur financé", "prenom": "Karim", "projet": "achat", "financement": "accord", "delai": "moins_3_mois", "telephone": "06 00 00 00 02", "message": "Accord de prêt obtenu, je cherche une maison 4 chambres.", "attendu": "chaud"},
+  {"nom": "Acheteur en réflexion", "prenom": "Julie", "projet": "achat", "financement": "en_cours", "delai": "3_6_mois", "message": "Je regarde pour un T2.", "attendu": "tiède"},
+  {"nom": "Curieux location", "prenom": "Tom", "projet": "location", "delai": "plus_6_mois", "message": "Studio ?", "attendu": "froid"}
+]

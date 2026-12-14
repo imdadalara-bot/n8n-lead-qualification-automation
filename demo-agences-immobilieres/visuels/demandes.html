@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1400px;height:640px;background:#fff;font-family:Inter,sans-serif;color:#16161D;padding:44px 52px}
+h2{font-size:28px;font-weight:800;letter-spacing:-.5px} .sub{font-size:16px;color:#6B6B78;margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:28px}
+.card{border:1.5px solid #E4E4DE;border-radius:16px;padding:18px;background:#FBFBF8;height:430px;position:relative}
+.top{display:flex;justify-content:space-between;align-items:flex-start} b{font-size:17px;display:block} small{font-size:13px;color:#6B6B78}
+.pill{font-size:12px;font-weight:800;border-radius:999px;padding:4px 10px;letter-spacing:.04em}
+.bar{height:8px;background:#ECECE6;border-radius:99px;margin-top:20px;overflow:hidden} .bar i{display:block;height:100%;border-radius:99px}
+.sc{margin-top:8px;color:#6B6B78;font-size:15px} .sc span{font-size:34px;font-weight:800;color:#16161D;letter-spacing:-1px}
+ul{list-style:none;margin-top:10px} li{font-size:13.5px;color:#3A3A46;line-height:1.65}
+.act{position:absolute;left:18px;right:18px;bottom:18px;font-size:14px;font-weight:600;line-height:1.4;border-top:1px solid #E4E4DE;padding-top:12px}
+</style></head><body><h2>4 demandes de test, 4 traitements différents</h2>
+<p class="sub">Résultats réels de la logique de qualification (fichier test-qualification.js) : 4 demandes sur 4 classées comme attendu.</p>
+<div class="grid"><div class="card"><div class="top"><div><b>Vendeuse pressée</b><small>Claire · vente</small></div><span class="pill" style="background:#FDE8E4;color:#B42318">CHAUD</span></div>
+<div class="bar"><i style="width:95%;background:#B42318"></i></div><div class="sc"><span>95</span>/100</div><ul><li>projet vente (+35)</li><li>vendeur, pas de financement à vérifier (+20)</li><li>délai : moins de 3 mois (+25)</li><li>téléphone donné (+10)</li><li>message détaillé (+5)</li></ul><div class="act">→ Alerte immédiate au négociateur + créneau de rappel proposé</div></div><div class="card"><div class="top"><div><b>Acheteur financé</b><small>Karim · achat</small></div><span class="pill" style="background:#FDE8E4;color:#B42318">CHAUD</span></div>
+<div class="bar"><i style="width:90%;background:#B42318"></i></div><div class="sc"><span>90</span>/100</div><ul><li>projet achat (+25)</li><li>financement : accord bancaire obtenu (+25)</li><li>délai : moins de 3 mois (+25)</li><li>téléphone donné (+10)</li><li>message détaillé (+5)</li></ul><div class="act">→ Alerte immédiate au négociateur + créneau de rappel proposé</div></div><div class="card"><div class="top"><div><b>Acheteur en réflexion</b><small>Julie · achat</small></div><span class="pill" style="background:#FFF4DC;color:#9A6700">TIÈDE</span></div>
+<div class="bar"><i style="width:55%;background:#9A6700"></i></div><div class="sc"><span>55</span>/100</div><ul><li>projet achat (+25)</li><li>financement : en cours (+15)</li><li>délai : 3 à 6 mois (+15)</li></ul><div class="act">→ Réponse personnalisée + relance automatique à J+2</div></div><div class="card"><div class="top"><div><b>Curieux location</b><small>Tom · location</small></div><span class="pill" style="background:#E6F1FB;color:#1E5A7A">FROID</span></div>
+<div class="bar"><i style="width:15%;background:#1E5A7A"></i></div><div class="sc"><span>15</span>/100</div><ul><li>projet location (+10)</li><li>financement : non précisé (+0)</li><li>délai : plus de 6 mois (+5)</li></ul><div class="act">→ Réponse + inscription aux alertes de nouveaux biens</div></div></div></body></html>
